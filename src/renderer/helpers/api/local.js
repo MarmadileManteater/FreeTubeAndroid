@@ -467,7 +467,9 @@ async function getHTMLPage(url, kind) {
 async function getWatchHTMLWatchPage(videoId, fetchFunc) {
   let htmlPage, ytConfig, initialAttestationData
 
-  let playerResponse, nextResponse
+  // eslint-disable-next-line no-unassigned-vars
+  let playerResponse
+  let nextResponse
   /** @type {string | undefined} */
   let playerId
 
@@ -477,6 +479,10 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
     try {
       ({ htmlPage, ytConfig, initialAttestationData, playerId } = await getHTMLPage(`https://www.youtube.com/watch?v=${videoId}&bpctr=9999999999&has_verified=1`, 'watch'))
 
+      // Using the player response from the HTML page leads to 403
+      // There should be a way to use it with a different environment but I was not able to find how
+      // It will be retrieved from '/player' endpoint
+      /*
       const playerResponseStr = htmlPage.match(/ytInitialPlayerResponse\s*=\s*(\{.+?\});/)?.[1]
 
       // not fatal if it is missing as we can retrieve it from Innertube ourselves
@@ -489,6 +495,7 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
       } else {
         console.warn('Could not find /player response in the HTML page')
       }
+      */
 
       const nextResponseStr = htmlPage.match(/(?:window\s*\[\s*["']ytInitialData["']\s*\]|ytInitialData)\s*=\s*(\{.+?\});/)?.[1]
 
